@@ -62,7 +62,9 @@ vermelho com todas — e mais escuro quando os exercícios da região superaram 
 anterior (mais carga, repetições ou segundos). Cinza é região que nenhuma ficha treina.
 Tocar numa região mostra as séries e o que evoluiu. Ao finalizar o treino, um toque
 opcional em **Nível de execução** (*bom* / *melhorar*) decide se as evoluções daquele
-dia contam.
+dia contam. Com *melhorar*, abre uma tela para marcar em quais exercícios a execução saiu
+ruim: só esses perdem a evolução no mapa e aparecem marcados no histórico. Sem nenhum
+marcado, vale para o treino todo.
 
 **Isometria e cardio.** Cada exercício tem um tipo. Isometria (prancha) registra segundos
 com um cronômetro que conta até você parar, com carga opcional; a sugestão é passar do

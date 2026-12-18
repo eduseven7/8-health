@@ -61,6 +61,13 @@ function comparaExecucao(e, anterior, tipo){
   return { melhora:false, texto:a.carga < b.carga ? "carga menor" : a.total < b.total ? "abaixo da última" : "igual à última" };
 }
 
+/* "Melhorar" com exercícios marcados atinge só esses; sem marca (inclusive
+   sessões antigas), atinge a sessão inteira. */
+function execucaoRuimNoExercicio(s, e){
+  if (s.execucao !== "melhorar") return false;
+  return s.exercicios.some(x => x.execucaoRuim) ? !!e.execucaoRuim : true;
+}
+
 function estimuloSemana(offset){
   const ini = inicioSemana(offset), fim = new Date(ini);
   fim.setDate(fim.getDate() + 7);
@@ -82,7 +89,7 @@ function estimuloSemana(offset){
       reg.feitas += feitas.length;
       const anterior = execucaoAnterior(todas, s, e);
       let cmp = anterior ? comparaExecucao(e, anterior, tipo) : { melhora:null, texto:"primeira vez" };
-      if (cmp.melhora && s.execucao === "melhorar") cmp = { melhora:false, texto:cmp.texto + ", execução a melhorar" };
+      if (cmp.melhora && execucaoRuimNoExercicio(s, e)) cmp = { melhora:false, texto:cmp.texto + ", execução a melhorar" };
       reg.itens.push({ nome:e.nome, series:feitas.length, melhora:cmp.melhora, texto:cmp.texto });
     });
   });

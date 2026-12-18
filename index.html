@@ -1119,10 +1119,36 @@ function modalFinalizar(){
     '<div><label id="execLabel">Nível de execução</label><div class="exec" role="group" aria-labelledby="execLabel">' +
     [["bom", "Bom"], ["melhorar", "Melhorar"]].map(([v, t]) => '<button class="ebtn' + (s.execucao === v ? " on" : "") +
       '" data-a="exec:' + v + '" data-testid="execution-' + v + '" aria-pressed="' + (s.execucao === v) + '">' + t + '</button>').join("") + '</div>' +
-    '<div class="ex-meta" style="margin-top:6px">Com "Melhorar", as evoluções deste treino não escurecem o mapa do corpo.</div></div>' +
+    resumoExecucaoRuim(s) +
+    '<div class="ex-meta" style="margin-top:6px">Com "Melhorar", as evoluções dos exercícios marcados não escurecem o mapa do corpo.</div></div>' +
     '<div><label for="obs">Observação do dia (opcional)</label>' +
     '<textarea id="obs" placeholder="Ex: dormi mal, ombro incomodou no supino">' + esc(s.observacao || "") + '</textarea></div>' +
     '<button class="btn btn-primary" data-a="sess-finish-ok">Concluir treino</button></div>');
+}
+
+/* Com "Melhorar", a pessoa aponta em quais exercícios a técnica saiu ruim.
+   Fica como marca em cada exercício da sessão. Sem nenhum marcado, vale para
+   a sessão inteira, como nas sessões antigas. */
+function resumoExecucaoRuim(s){
+  if (s.execucao !== "melhorar") return "";
+  const ruins = s.exercicios.filter(e => e.execucaoRuim).map(e => e.nome);
+  return '<button class="pick" data-a="exec-ruim-edit" data-testid="execution-bad-summary">' +
+    '<span class="grow ex-meta">' + (ruins.length ? "Execução ruim em: " + esc(ruins.join(", "))
+      : "Nenhum exercício marcado: vale para o treino todo") + '</span>' +
+    '<span class="grp-tag">Editar</span></button>';
+}
+
+function modalExecucaoRuim(){
+  const s = sessaoAtiva();
+  if (!s) return;
+  openModal("Execução ruim",
+    '<div class="stack">' +
+    '<div class="ex-meta">Selecione os exercícios em que a execução saiu ruim.</div>' +
+    '<div>' + s.exercicios.map((e, i) =>
+      '<button class="pick" data-a="exec-ruim:' + i + '" role="checkbox" aria-checked="' + !!e.execucaoRuim + '" data-testid="execution-bad-item-' + i + '">' +
+      '<span class="grow trunc">' + esc(e.nome) + '</span>' +
+      '<span class="check' + (e.execucaoRuim ? " on" : "") + '" aria-hidden="true">' + ICONS.check + '</span></button>').join("") + '</div>' +
+    '<button class="btn btn-primary" data-a="exec-ruim-ok" data-testid="execution-bad-confirm">Confirmar</button></div>');
 }
 
 /* ============================================================
@@ -1384,13 +1410,32 @@ document.addEventListener("click", async ev => {
   if (act === "exec"){
     const s = sessaoAtiva(); if (!s) return;
     s.execucao = s.execucao === a1 ? "" : a1;   /* tocar de novo desmarca */
-    document.querySelectorAll('[data-a^="exec:"]').forEach(b => {
-      const on = b.dataset.a === "exec:" + s.execucao;
-      b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
-    });
+    if (s.execucao !== "melhorar") s.exercicios.forEach(e => { delete e.execucaoRuim; });
+    /* a observação some da tela ao trocar de modal: guarda antes */
+    const obs = $("obs");
+    if (obs) s.observacao = obs.value;
+    salvarSessao(s, false);
+    if (s.execucao === "melhorar") modalExecucaoRuim(); else modalFinalizar();
+    return;
+  }
+  if (act === "exec-ruim-edit"){
+    const s = sessaoAtiva(); if (!s) return;
+    const obs = $("obs");
+    if (obs){ s.observacao = obs.value; salvarSessao(s, false); }
+    modalExecucaoRuim();
+    return;
+  }
+  if (act === "exec-ruim"){
+    const s = sessaoAtiva(); if (!s) return;
+    const e = s.exercicios[+a1]; if (!e) return;
+    if (e.execucaoRuim) delete e.execucaoRuim; else e.execucaoRuim = true;
+    el.setAttribute("aria-checked", String(!!e.execucaoRuim));
+    const box = el.querySelector(".check");
+    if (box) box.classList.toggle("on", !!e.execucaoRuim);
     salvarSessao(s, false);
     return;
   }
+  if (act === "exec-ruim-ok"){ modalFinalizar(); return; }
   if (act === "crono"){
     const s = sessaoAtiva(); if (!s) return;
     const i = +a1, j = +a2, exc = s.exercicios[i], sr = exc.series[j];

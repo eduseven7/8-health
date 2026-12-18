@@ -79,6 +79,7 @@ function validarBackup(dados){
       exigir((e.tipo == null || TIPOS.includes(e.tipo)) && (e.regiao == null || REGIOES.includes(e.regiao)), "Tipo ou região da sessão inválido.");
       faixa(e); itemExtra(e);
       exigir(numero(e.descanso, true) && ESFORCOS.includes(e.esforco || ""), "Descanso ou esforço inválido.");
+      exigir(e.execucaoRuim == null || typeof e.execucaoRuim === "boolean", "Marca de execução ruim inválida.");
       exigir(!e.itemId || !itens.has(e.itemId), "Identificações de itens duplicadas na sessão.");
       if (e.itemId) itens.add(e.itemId);
       if (e.prescrito != null){

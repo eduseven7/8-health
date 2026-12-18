@@ -122,9 +122,10 @@ nem a favor.
 ### Execução
 
 A avaliação que o usuário faz da própria técnica ao finalizar uma Sessão: **bom** ou
-**melhorar**. É **realizada**, opcional, e vale para a Sessão inteira. Com *melhorar*,
-as Superações daquela Sessão não contam para o Estímulo — carga a mais com técnica ruim
-não é evolução.
+**melhorar**. É **realizada** e opcional. Com *melhorar*, o app abre uma tela para marcar
+em quais exercícios a execução saiu ruim; as Superações desses exercícios não contam para
+o Estímulo — carga a mais com técnica ruim não é evolução. Sem nenhum exercício marcado
+(o caso de sessões antigas), vale para a Sessão inteira.
 
 Distinta do **Esforço**, que é por exercício e mede dificuldade, não qualidade.
 
