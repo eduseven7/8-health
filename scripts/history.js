@@ -62,7 +62,8 @@ function detalheExercicioHistorico(e, sessId, i){
     '<div class="history-exercise-name" data-testid="history-exercise-name-' + sessId + '-' + i + '">' + esc(e.nome) + '</div>' +
     '<div class="ex-meta" data-testid="history-series-' + sessId + '-' + i + '">' + feitas.map(s =>
       esc(textoSerie(s, tipo)) + (!esforco && rotuloEsforco(s.esforco) ? ' (' + esc(rotuloEsforco(s.esforco)) + ')' : '')).join(' · ') + '</div>' +
-    (esforco ? '<div class="ex-meta" data-testid="history-effort-' + sessId + '-' + i + '">Esforço: ' + esc(esforco) + '</div>' : '') + '</div>';
+    (esforco ? '<div class="ex-meta" data-testid="history-effort-' + sessId + '-' + i + '">Esforço: ' + esc(esforco) + '</div>' : '') +
+    (e.execucaoRuim ? '<div class="ex-meta" data-testid="history-bad-execution-' + sessId + '-' + i + '">Execução ruim</div>' : '') + '</div>';
 }
 function cardSessaoHistorico(s){
   const aberto = state.sessOpen === s.id;
